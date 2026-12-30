@@ -1,4 +1,6 @@
+
 package com.farhad.arabiceighth
+
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.compose.foundation.clickable
