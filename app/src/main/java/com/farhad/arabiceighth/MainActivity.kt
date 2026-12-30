@@ -499,4 +499,4 @@ private fun VocabularyWordCard(
         }
     }
 }
-```
+
