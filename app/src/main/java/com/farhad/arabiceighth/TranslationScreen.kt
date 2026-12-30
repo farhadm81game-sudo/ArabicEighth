@@ -1,3 +1,4 @@
+
 package com.farhad.arabiceighth
 
 import androidx.compose.foundation.background
@@ -14,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 
 private val TranslationNavy = Color(0xFF102747)
 private val TranslationGold = Color(0xFFFFC857)
@@ -147,6 +149,20 @@ fun TranslationScreen(
     var attempts by remember { mutableIntStateOf(0) }
     var finished by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
+
+    // ثبت نتیجه آزمون ترجمه در کارنامه
+    LaunchedEffect(finished) {
+        if (finished) {
+            ArabicProgressManager.recordResult(
+                context = context,
+                category = "آزمون ترجمه",
+                correctAnswers = score,
+                totalQuestions = translationQuestions.size
+            )
+        }
+    }
+
     val question = translationQuestions[index]
 
     val isCorrect = remember(answer, checked, index) {
@@ -246,7 +262,7 @@ fun TranslationScreen(
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !checked,
                         placeholder = {
-                            Text("پاسخ خود را اینجا بنویس...")
+                            Text("پاسخ خود را اینجا بنوی...")
                         },
                         shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -356,6 +372,15 @@ fun TranslationScreen(
                 "پاسخ صحیح: $score از ${translationQuestions.size}",
                 color = TranslationCream,
                 fontSize = 18.sp
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                "نتیجه آزمون در کارنامه ذخیره شد.",
+                color = TranslationGold,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
             )
 
             Spacer(Modifier.height(25.dp))
