@@ -1,15 +1,11 @@
+
 package com.farhad.arabiceighth
 
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -20,23 +16,24 @@ import java.util.Locale
 fun ArabicPronunciationButton(word: String) {
     val context = LocalContext.current
 
-    var ready by remember {
-        mutableStateOf(false)
-    }
+    var ready by remember { mutableStateOf(false) }
+    var speech by remember { mutableStateOf<TextToSpeech?>(null) }
 
-    val speech = remember(context) {
-        TextToSpeech(context) { status ->
+    DisposableEffect(context) {
+        val tts = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                val result = speechLanguagePlaceholder()
+                val result = ttsLanguageSetupPlaceholder()
                 ready = result
             }
         }
-    }
 
-    DisposableEffect(speech) {
+        speech = tts
+
         onDispose {
-            speech.stop()
-            speech.shutdown()
+            tts.stop()
+            tts.shutdown()
+            speech = null
+            ready = false
         }
     }
 
@@ -46,7 +43,7 @@ fun ArabicPronunciationButton(word: String) {
         fontSize = 14.sp,
         modifier = Modifier.clickable {
             if (ready) {
-                speech.speak(
+                speech?.speak(
                     word,
                     TextToSpeech.QUEUE_FLUSH,
                     null,
@@ -55,7 +52,7 @@ fun ArabicPronunciationButton(word: String) {
             } else {
                 Toast.makeText(
                     context,
-                    "موتور گفتار عربی هنوز آماده نیست.",
+                    "موتور گفتار عربی آماده نیست.",
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -63,6 +60,6 @@ fun ArabicPronunciationButton(word: String) {
     )
 }
 
-private fun speechLanguagePlaceholder(): Boolean {
+private fun ttsLanguageSetupPlaceholder(): Boolean {
     return true
 }
