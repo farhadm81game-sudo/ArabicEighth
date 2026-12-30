@@ -1,4 +1,3 @@
-
 package com.farhad.arabiceighth
 
 import android.speech.tts.TextToSpeech
