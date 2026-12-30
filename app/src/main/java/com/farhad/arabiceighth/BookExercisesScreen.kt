@@ -22,183 +22,230 @@ private val BookCream = Color(0xFFFFF8E8)
 private val BookGreen = Color(0xFF23865A)
 private val BookRed = Color(0xFFB84040)
 
-private data class BookExercise(
-    val category: String,
+private data class BookExerciseQuestion(
+    val section: String,
     val instruction: String,
-    val arabicText: String,
+    val question: String,
     val options: List<String>,
-    val correctAnswer: String,
+    val answer: String,
     val explanation: String
 )
 
 private val bookExerciseQuestions = listOf(
 
-    BookExercise(
-        "درک مطلب",
+    BookExerciseQuestion(
+        "ترجمه",
         "معنی جمله را انتخاب کن.",
-        "ذَهَبَ الطّالِبُ إِلَى الْمَدْرَسَةِ.",
+        "هٰذا الشُّرْطِيُّ إيرانيٌّ",
         listOf(
-            "دانش‌آموز به مدرسه رفت.",
-            "دانش‌آموز در خانه ماند.",
-            "معلم به مدرسه آمد.",
-            "دانش‌آموز درس نوشت."
+            "این مأمور پلیس ایرانی است.",
+            "این آشپز ایرانی است.",
+            "آن کارمند ایرانی است.",
+            "این پرستار ایرانی است."
         ),
-        "دانش‌آموز به مدرسه رفت.",
-        "ذَهَبَ یعنی رفت، الطّالِب یعنی دانش‌آموز و الْمَدْرَسَة یعنی مدرسه."
+        "این مأمور پلیس ایرانی است.",
+        "هٰذا یعنی این، الشُّرْطِيُّ یعنی مأمور پلیس و إيرانيٌّ یعنی ایرانی."
     ),
 
-    BookExercise(
-        "درک مطلب",
-        "ترجمه درست را مشخص کن.",
-        "أَنا أُحِبُّ كُرَةَ الْقَدَمِ.",
-        listOf(
-            "من فوتبال را دوست دارم.",
-            "من به مدرسه می‌روم.",
-            "من کتاب می‌خوانم.",
-            "من غذا می‌پزم."
-        ),
-        "من فوتبال را دوست دارم.",
-        "أُحِبُّ یعنی دوست دارم و كُرَةُ الْقَدَم یعنی فوتبال."
-    ),
-
-    BookExercise(
-        "درک مطلب",
-        "معنی عبارت را انتخاب کن.",
-        "هٰذا مُوَظَّفٌ في الْمُؤَسَّسَةِ.",
-        listOf(
-            "این کارمند در مؤسسه است.",
-            "این دانش‌آموز در مدرسه است.",
-            "این پزشک در بیمارستان است.",
-            "این آشپز در آشپزخانه است."
-        ),
-        "این کارمند در مؤسسه است.",
-        "هٰذا یعنی این، مُوَظَّف یعنی کارمند و الْمُؤَسَّسَة یعنی مؤسسه."
-    ),
-
-    BookExercise(
-        "درک مطلب",
-        "ترجمه درست جمله را انتخاب کن.",
-        "نَحْنُ نَذْهَبُ إِلَى الْمَكْتَبَةِ.",
-        listOf(
-            "ما به کتابخانه می‌رویم.",
-            "آنها از کتابخانه برگشتند.",
-            "من کتاب را نوشتم.",
-            "شما به مدرسه رفتید."
-        ),
-        "ما به کتابخانه می‌رویم.",
-        "نَحْنُ یعنی ما، نَذْهَبُ یعنی می‌رویم و الْمَكْتَبَة یعنی کتابخانه."
-    ),
-
-    BookExercise(
-        "معنی واژگان",
-        "معنی کلمه مشخص‌شده را پیدا کن.",
-        "مُمَرِّض",
-        listOf(
-            "پرستار",
-            "آشپز",
-            "کارمند",
-            "دانش‌آموز"
-        ),
-        "پرستار",
-        "مُمَرِّض به معنی پرستار است."
-    ),
-
-    BookExercise(
-        "معنی واژگان",
-        "معنی کلمه را انتخاب کن.",
-        "مَوْقِف",
-        listOf(
-            "ایستگاه",
-            "بیمارستان",
-            "مدرسه",
-            "کتابخانه"
-        ),
-        "ایستگاه",
-        "مَوْقِف به معنی ایستگاه یا محل توقف است."
-    ),
-
-    BookExercise(
-        "معنی واژگان",
-        "معنی درست را انتخاب کن.",
-        "نَجَحَ",
-        listOf(
-            "موفق شد",
-            "شکست خورد",
-            "نوشت",
-            "برگشت"
-        ),
-        "موفق شد",
-        "نَجَحَ فعل ماضی و به معنی موفق شد است."
-    ),
-
-    BookExercise(
-        "معنی واژگان",
-        "معنی واژه را پیدا کن.",
-        "رَسائِل",
-        listOf(
-            "نامه‌ها",
-            "کتاب‌ها",
-            "دانش‌آموزان",
-            "دوستان"
-        ),
-        "نامه‌ها",
-        "رَسائِل جمع رِسالَة و به معنی نامه‌ها است."
-    ),
-
-    BookExercise(
-        "تشخیص ترجمه",
-        "کدام ترجمه درست است؟",
-        "الطّالِبُ يَكْتُبُ الرِّسالَةَ.",
-        listOf(
-            "دانش‌آموز نامه را می‌نویسد.",
-            "دانش‌آموز نامه را خواند.",
-            "معلم نامه را نوشت.",
-            "دانش‌آموز نامه را می‌خرد."
-        ),
-        "دانش‌آموز نامه را می‌نویسد.",
-        "يَكْتُبُ یعنی می‌نویسد و الرِّسالَة یعنی نامه."
-    ),
-
-    BookExercise(
-        "تشخیص ترجمه",
+    BookExerciseQuestion(
+        "ترجمه",
         "ترجمه صحیح را انتخاب کن.",
-        "لا أَكْذِبُ.",
+        "هٰذِهِ الْحَلْوانِيَّةُ ماهِرَةٌ",
         listOf(
-            "دروغ نمی‌گویم.",
-            "دروغ گفتم.",
-            "دروغ می‌گویم.",
-            "دروغ نگو!"
+            "این شیرینی‌فروش زن ماهر است.",
+            "این آشپز مرد ماهر است.",
+            "آن پرستار صبور است.",
+            "این کارمند صادق است."
         ),
-        "دروغ نمی‌گویم.",
-        "حرف لا در این جمله فعل مضارع را منفی کرده است."
+        "این شیرینی‌فروش زن ماهر است.",
+        "هٰذِهِ برای مؤنث است و ماهِرَةٌ یعنی ماهر."
     ),
 
-    BookExercise(
-        "مفهوم جمله",
-        "مفهوم جمله را مشخص کن.",
-        "سَأَكْتُبُ الدَّرْسَ.",
+    BookExerciseQuestion(
+        "ترجمه",
+        "معنی جمله را مشخص کن.",
+        "ذٰلِكَ الطَّبّاخُ نَظيفٌ",
         listOf(
-            "درس را خواهم نوشت.",
-            "درس را نوشتم.",
-            "درس را می‌نویسم.",
-            "درس را نخواهم نوشت."
+            "آن آشپز تمیز است.",
+            "این آشپز خسته است.",
+            "آن کارمند صادق است.",
+            "این پرستار صبور است."
         ),
-        "درس را خواهم نوشت.",
-        "سَـ بر سر فعل مضارع، مفهوم آینده ایجاد می‌کند."
+        "آن آشپز تمیز است.",
+        "ذٰلِكَ یعنی آن، الطَّبّاخُ یعنی آشپز و نَظيفٌ یعنی تمیز."
     ),
 
-    BookExercise(
-        "مفهوم جمله",
-        "ترجمه درست را انتخاب کن.",
-        "هُمْ يَرْجِعُونَ مِنَ السَّفَرِ.",
+    BookExerciseQuestion(
+        "ترجمه",
+        "ترجمه صحیح کدام است؟",
+        "هٰذانِ الْمُوَظَّفانِ صادِقانِ",
         listOf(
-            "آنها از سفر برمی‌گردند.",
-            "آنها به سفر رفتند.",
-            "ما از سفر برمی‌گردیم.",
-            "او از سفر برگشت."
+            "این دو کارمند صادق هستند.",
+            "این دو پرستار صبور هستند.",
+            "آن دو آشپز ماهر هستند.",
+            "این کارمند صادق است."
         ),
-        "آنها از سفر برمی‌گردند.",
-        "هُمْ یعنی آنها و يَرْجِعُونَ یعنی برمی‌گردند."
+        "این دو کارمند صادق هستند.",
+        "هٰذانِ برای اشاره به دو مذکر نزدیک و الْمُوَظَّفانِ به معنی دو کارمند است."
+    ),
+
+    BookExerciseQuestion(
+        "ترجمه",
+        "معنی عبارت را انتخاب کن.",
+        "هاتانِ الْمُمَرِّضَتانِ صابِرَتانِ",
+        listOf(
+            "این دو پرستار زن صبور هستند.",
+            "آن دو کارمند صادق هستند.",
+            "این دو آشپز ماهر هستند.",
+            "این پرستار صبور است."
+        ),
+        "این دو پرستار زن صبور هستند.",
+        "هاتانِ برای دو مؤنث نزدیک به کار می‌رود."
+    ),
+
+    BookExerciseQuestion(
+        "ترجمه",
+        "ترجمه صحیح را پیدا کن.",
+        "هُمْ لَعِبوا كُرَةَ الْقَدَمِ",
+        listOf(
+            "آنها فوتبال بازی کردند.",
+            "آنها فوتبال بازی می‌کنند.",
+            "ما فوتبال بازی کردیم.",
+            "آنها نامه‌ها را نوشتند."
+        ),
+        "آنها فوتبال بازی کردند.",
+        "لَعِبوا فعل ماضی جمع مذکر غایب است."
+    ),
+
+    BookExerciseQuestion(
+        "ترجمه",
+        "معنی جمله را انتخاب کن.",
+        "أَنا طَبَخْتُ رُزّاً لَذيذاً",
+        listOf(
+            "من برنج خوشمزه‌ای پختم.",
+            "من غذای خوشمزه‌ای خوردم.",
+            "او برنج خوشمزه‌ای پخت.",
+            "ما برنج می‌پزیم."
+        ),
+        "من برنج خوشمزه‌ای پختم.",
+        "طَبَخْتُ یعنی پختم و رُزّاً یعنی برنج."
+    ),
+
+    BookExerciseQuestion(
+        "ضمیر و فعل",
+        "ضمیر مناسب را انتخاب کن.",
+        "........ كَتَبْتُ رِسالَةً",
+        listOf("أَنا", "هُوَ", "هِيَ", "هُمْ"),
+        "أَنا",
+        "كَتَبْتُ یعنی من نوشتم؛ پس ضمیر مناسب أَنا است."
+    ),
+
+    BookExerciseQuestion(
+        "ضمیر و فعل",
+        "کدام ضمیر با فعل زیر تناسب دارد؟",
+        "هُمْ لَعِبوا",
+        listOf("هُمْ", "هِيَ", "أَنا", "أَنْتِ"),
+        "هُمْ",
+        "لَعِبوا فعل ماضی جمع مذکر غایب است."
+    ),
+
+    BookExerciseQuestion(
+        "ضمیر و فعل",
+        "ضمیر مناسب را انتخاب کن.",
+        "........ وَصَلْنَ إِلَى الْمَوْقِفِ",
+        listOf("هُنَّ", "هُمْ", "هُوَ", "أَنا"),
+        "هُنَّ",
+        "وَصَلْنَ برای سوم شخص جمع مؤنث به کار می‌رود."
+    ),
+
+    BookExerciseQuestion(
+        "صرف فعل",
+        "ماضی فعل ذَهَبَ برای هُما مذکر کدام است؟",
+        "هُما ........",
+        listOf("ذَهَبا", "ذَهَبوا", "ذَهَبْتُ", "ذَهَبْنَ"),
+        "ذَهَبا",
+        "ذَهَبا یعنی آن دو مرد رفتند."
+    ),
+
+    BookExerciseQuestion(
+        "صرف فعل",
+        "فعل مناسب برای هُنَّ را انتخاب کن.",
+        "هُنَّ ........",
+        listOf("ذَهَبْنَ", "ذَهَبا", "ذَهَبوا", "ذَهَبْتُ"),
+        "ذَهَبْنَ",
+        "ذَهَبْنَ فعل ماضی جمع مؤنث غایب است."
+    ),
+
+    BookExerciseQuestion(
+        "مترادف",
+        "مترادف کلمه بَيْت کدام است؟",
+        "بَيْت",
+        listOf("مَنْزِل", "مَسْجِد", "مَدْرَسَة", "مَكْتَبَة"),
+        "مَنْزِل",
+        "بَيْت و مَنْزِل هر دو به معنی خانه هستند."
+    ),
+
+    BookExerciseQuestion(
+        "مترادف",
+        "مترادف کلمه خَلْف چیست؟",
+        "خَلْف",
+        listOf("وَراء", "أَمام", "فَوْق", "تَحْت"),
+        "وَراء",
+        "خَلْف و وَراء هر دو به معنی پشت هستند."
+    ),
+
+    BookExerciseQuestion(
+        "متضاد",
+        "متضاد کلمه قَريب را انتخاب کن.",
+        "قَريب",
+        listOf("بَعيد", "جَميل", "قَليل", "كَبير"),
+        "بَعيد",
+        "قَريب یعنی نزدیک و بَعيد یعنی دور."
+    ),
+
+    BookExerciseQuestion(
+        "متضاد",
+        "متضاد کلمه حارّ کدام است؟",
+        "حارّ",
+        listOf("بارِد", "غالٍ", "قَريب", "جَديد"),
+        "بارِد",
+        "حارّ یعنی گرم و بارِد یعنی سرد."
+    ),
+
+    BookExerciseQuestion(
+        "عددها",
+        "عدد هفت به عربی کدام است؟",
+        "۷",
+        listOf("سَبْعَة", "ثَمانِيَة", "تِسْعَة", "سِتَّة"),
+        "سَبْعَة",
+        "سَبْعَة یعنی هفت."
+    ),
+
+    BookExerciseQuestion(
+        "روزهای هفته",
+        "روز جمعه به عربی چیست؟",
+        "جمعه",
+        listOf("الْجُمُعَة", "السَّبْت", "الْأَحَد", "الْخَميس"),
+        "الْجُمُعَة",
+        "الْجُمُعَة به معنی جمعه است."
+    ),
+
+    BookExerciseQuestion(
+        "رنگ‌ها",
+        "معنی کلمه أَخْضَر چیست؟",
+        "أَخْضَر",
+        listOf("سبز", "قرمز", "آبی", "زرد"),
+        "سبز",
+        "أَخْضَر به معنی سبز است."
+    ),
+
+    BookExerciseQuestion(
+        "تشخیص کلمه ناهماهنگ",
+        "کدام گزینه از نظر معنایی با بقیه متفاوت است؟",
+        "مَدْرَسَة - مَكْتَبَة - مَصْنَع - وَرْدَة",
+        listOf("وَرْدَة", "مَدْرَسَة", "مَكْتَبَة", "مَصْنَع"),
+        "وَرْدَة",
+        "سه کلمه اول نام مکان هستند؛ وَرْدَة به معنی گل است."
     )
 )
 
@@ -213,7 +260,7 @@ fun BookExercisesScreen(
     var finished by remember { mutableStateOf(false) }
 
     val question = bookExerciseQuestions[index]
-    val isCorrect = selected == question.correctAnswer
+    val isCorrect = selected == question.answer
 
     Column(
         modifier = Modifier
@@ -249,7 +296,7 @@ fun BookExercisesScreen(
             Text(
                 "تمرین ${index + 1} از ${bookExerciseQuestions.size}",
                 color = BookGold,
-                fontSize = 17.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
 
@@ -260,7 +307,9 @@ fun BookExercisesScreen(
                     (index + 1).toFloat() /
                         bookExerciseQuestions.size
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp),
                 color = BookGold,
                 trackColor = Color.White.copy(alpha = 0.2f)
             )
@@ -282,13 +331,13 @@ fun BookExercisesScreen(
                 ) {
 
                     Text(
-                        question.category,
+                        question.section,
                         color = BookGreen,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(15.dp))
 
                     Text(
                         question.instruction,
@@ -297,30 +346,24 @@ fun BookExercisesScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(22.dp))
 
                     Text(
-                        question.arabicText,
+                        question.question,
                         color = BookNavy,
-                        fontSize = 25.sp,
+                        fontSize = 23.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(22.dp))
 
                     question.options.forEach { option ->
 
                         val optionColor = when {
-                            !checked && selected == option ->
-                                BookGold
-
-                            checked && option == question.correctAnswer ->
-                                BookGreen
-
-                            checked && selected == option && !isCorrect ->
-                                BookRed
-
+                            !checked && selected == option -> BookGold
+                            checked && option == question.answer -> BookGreen
+                            checked && selected == option && !isCorrect -> BookRed
                             else -> Color.White
                         }
 
@@ -333,9 +376,7 @@ fun BookExercisesScreen(
                                 containerColor = optionColor
                             ),
                             onClick = {
-                                if (!checked) {
-                                    selected = option
-                                }
+                                if (!checked) selected = option
                             }
                         ) {
                             Text(
@@ -343,11 +384,7 @@ fun BookExercisesScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(15.dp),
-                                color = if (
-                                    checked &&
-                                    option != question.correctAnswer &&
-                                    selected != option
-                                ) BookNavy else BookNavy,
+                                color = BookNavy,
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
@@ -363,10 +400,7 @@ fun BookExercisesScreen(
                             onClick = {
                                 if (selected.isNotBlank()) {
                                     checked = true
-
-                                    if (isCorrect) {
-                                        score++
-                                    }
+                                    if (isCorrect) score++
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -383,7 +417,7 @@ fun BookExercisesScreen(
                             if (isCorrect)
                                 "آفرین! پاسخ صحیح است ✓"
                             else
-                                "پاسخ صحیح: ${question.correctAnswer}",
+                                "پاسخ صحیح: ${question.answer}",
                             color = if (isCorrect) BookGreen else BookRed,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
@@ -420,7 +454,7 @@ fun BookExercisesScreen(
                                 if (index == bookExerciseQuestions.lastIndex)
                                     "مشاهده نتیجه"
                                 else
-                                    "تمرین بعدی"
+                                    "سؤال بعدی"
                             )
                         }
                     }
@@ -445,18 +479,18 @@ fun BookExercisesScreen(
             Spacer(Modifier.height(15.dp))
 
             Text(
-                "تمرین‌ها به پایان رسید!",
+                "تمرین‌های کتاب تمام شد!",
                 color = BookGold,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(20.dp))
 
             Text(
                 "امتیاز شما: ${score * 20 / bookExerciseQuestions.size} از ۲۰",
                 color = Color.White,
-                fontSize = 24.sp,
+                fontSize = 25.sp,
                 fontWeight = FontWeight.Bold
             )
 
@@ -486,7 +520,7 @@ fun BookExercisesScreen(
             }
 
             TextButton(onClick = onBack) {
-                Text("بازگشت به منوی اصلی", color = Color.White)
+                Text("بازگشت", color = Color.White)
             }
         }
     }
