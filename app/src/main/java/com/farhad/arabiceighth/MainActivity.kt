@@ -1,4 +1,3 @@
-```kotlin
 package com.farhad.arabiceighth
 
 import android.os.Bundle
