@@ -20,23 +20,32 @@ fun ArabicPronunciationButton(word: String) {
     var speech by remember { mutableStateOf<TextToSpeech?>(null) }
 
     DisposableEffect(context) {
-        val tts = TextToSpeech(context) { status ->
 
-            if (status == TextToSpeech.SUCCESS) {
+        var engine: TextToSpeech? = null
 
-                val result = tts.setLanguage(Locale("ar"))
+        engine = TextToSpeech(context) { status ->
+
+            val currentEngine = engine
+
+            if (status == TextToSpeech.SUCCESS && currentEngine != null) {
+
+                val result = currentEngine.setLanguage(Locale("ar"))
 
                 ready =
                     result != TextToSpeech.LANG_MISSING_DATA &&
                     result != TextToSpeech.LANG_NOT_SUPPORTED
+
+            } else {
+                ready = false
             }
         }
 
-        speech = tts
+        speech = engine
 
         onDispose {
-            tts.stop()
-            tts.shutdown()
+            engine?.stop()
+            engine?.shutdown()
+
             speech = null
             ready = false
         }
@@ -49,13 +58,16 @@ fun ArabicPronunciationButton(word: String) {
         modifier = Modifier.clickable {
 
             if (ready) {
+
                 speech?.speak(
                     word,
                     TextToSpeech.QUEUE_FLUSH,
                     null,
                     "arabic_word"
                 )
+
             } else {
+
                 Toast.makeText(
                     context,
                     "موتور گفتار عربی آماده نیست.",
