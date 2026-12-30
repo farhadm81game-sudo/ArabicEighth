@@ -1,407 +1,636 @@
 
 package com.farhad.arabiceighth
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+data class GrammarExample(
+    val arabic: String,
+    val translation: String,
+    val explanation: String = ""
+)
 
-private val GrammarNavy = Color(0xFF102747)
-private val GrammarDark = Color(0xFF0A192D)
-private val GrammarGold = Color(0xFFFFC857)
-private val GrammarCream = Color(0xFFFFF8E8)
-private val GrammarGreen = Color(0xFF26734D)
+data class GrammarRule(
+    val id: Int,
+    val title: String,
+    val category: String,
+    val summary: String,
+    val explanation: String,
+    val examples: List<GrammarExample>,
+    val نکته: String = "",
+    val isSupplementary: Boolean = false
+)
 
-@Composable
-fun GrammarScreen(
-    onBack: () -> Unit
-) {
-    var selectedLesson by remember { mutableIntStateOf(1) }
-    var expandedRuleId by remember { mutableIntStateOf(-1) }
+data class GrammarLesson(
+    val lesson: Int,
+    val title: String,
+    val description: String,
+    val rules: List<GrammarRule>
+)
 
-    val lesson = GrammarData.getLesson(selectedLesson)
+object GrammarData {
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(GrammarDark)
-    ) {
+    val lessons = listOf(
 
-        // نوار بالای صفحه
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(GrammarNavy)
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(onClick = onBack) {
-                Text(
-                    text = "بازگشت",
-                    color = GrammarGold,
-                    fontSize = 15.sp
+        // ---------------- درس اول ----------------
+        GrammarLesson(
+            lesson = 1,
+            title = "آشنایی با فعل و زمان‌های آن",
+            description = """
+                در زبان عربی، فعل کلمه‌ای است که انجام کار یا روی دادن حالتی را در زمان مشخص نشان می‌دهد.
+                برای شناخت فعل باید به معنای آن و شکل ظاهری کلمه توجه کنیم.
+                
+                فعل در زبان عربی سه زمان اصلی دارد:
+                ۱. ماضی: انجام کار در گذشته
+                ۲. مضارع: انجام کار در حال یا آینده
+                ۳. مستقبل: انجام کار در آینده
+                
+                فعل معمولاً از ریشه‌ای سه‌حرفی ساخته می‌شود؛ مانند کَتَبَ از ریشه ک ت ب.
+            """.trimIndent(),
+            rules = listOf(
+
+                GrammarRule(
+                    id = 101,
+                    title = "۱. فعل چیست؟",
+                    category = "مبانی دستور زبان",
+                    summary = "فعل بر انجام کار یا روی دادن حالت دلالت می‌کند.",
+                    explanation = """
+                        فعل یکی از مهم‌ترین اجزای جمله است.
+                        
+                        در جمله عربی، فعل معمولاً نشان می‌دهد:
+                        • چه کاری انجام شده است؟
+                        • چه کسی آن کار را انجام داده است؟
+                        • کار در چه زمانی انجام شده است؟
+                        
+                        مثال:
+                        کَتَبَ الطّالِبُ الدَّرْسَ.
+                        دانش‌آموز درس را نوشت.
+                        
+                        در این جمله:
+                        کَتَبَ = فعل
+                        الطّالِبُ = فاعل
+                        الدَّرْسَ = مفعول
+                        
+                        فاعل کسی یا چیزی است که کار را انجام می‌دهد.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("ذَهَبَ عَلِيٌّ.", "علی رفت.", "ذَهَبَ فعل و عَلِيٌّ فاعل است."),
+                        GrammarExample("تَقْرَأُ فاطِمَةُ.", "فاطمه می‌خواند.", "تَقْرَأُ فعل مضارع است."),
+                        GrammarExample("جَلَسَ المُعَلِّمُ.", "معلم نشست.", "جَلَسَ فعل ماضی است.")
+                    ),
+                    نکته = "در آزمون، ابتدا فعل جمله را پیدا کن؛ سپس زمان و فاعل آن را مشخص کن."
+                ),
+
+                GrammarRule(
+                    id = 102,
+                    title = "۲. سه زمان اصلی فعل",
+                    category = "زمان فعل",
+                    summary = "ماضی برای گذشته، مضارع برای حال یا آینده و مستقبل برای آینده به کار می‌رود.",
+                    explanation = """
+                        الف) فعل ماضی:
+                        کاری را نشان می‌دهد که در گذشته انجام شده است.
+                        مانند: کَتَبَ = نوشت.
+                        
+                        ب) فعل مضارع:
+                        معمولاً انجام کار در زمان حال را نشان می‌دهد و گاهی برای آینده نیز به کار می‌رود.
+                        مانند: یَکْتُبُ = می‌نویسد.
+                        
+                        ج) فعل مستقبل:
+                        با افزودن «سَـ» یا «سَوفَ» به فعل مضارع ساخته می‌شود و آینده را نشان می‌دهد.
+                        مانند: سَیَکْتُبُ = خواهد نوشت.
+                        
+                        توجه: مضارع به‌تنهایی نیز گاهی با توجه به معنی جمله مفهوم آینده دارد.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("کَتَبَ الطّالِبُ.", "دانش‌آموز نوشت.", "ماضی"),
+                        GrammarExample("یَکْتُبُ الطّالِبُ.", "دانش‌آموز می‌نویسد.", "مضارع"),
+                        GrammarExample("سَیَکْتُبُ الطّالِبُ.", "دانش‌آموز خواهد نوشت.", "مستقبل")
+                    ),
+                    نکته = "وجود «سَـ» یا «سَوفَ» پیش از مضارع، نشانه مهم آینده است."
+                ),
+
+                GrammarRule(
+                    id = 103,
+                    title = "۳. ریشه فعل و حروف اصلی",
+                    category = "ساختار فعل",
+                    summary = "بسیاری از فعل‌های عربی از سه حرف اصلی ساخته می‌شوند.",
+                    explanation = """
+                        بسیاری از فعل‌های پرکاربرد عربی سه حرف اصلی دارند.
+                        به این حروف، ریشه فعل می‌گویند.
+                        
+                        مثال:
+                        کَتَبَ ← ک، ت، ب
+                        دَرَسَ ← د، ر، س
+                        فَتَحَ ← ف، ت، ح
+                        خَرَجَ ← خ، ر، ج
+                        
+                        از یک ریشه می‌توان شکل‌های گوناگون ساخت.
+                        
+                        کَتَبَ = نوشت
+                        کاتِب = نویسنده
+                        مَکْتوب = نوشته‌شده
+                        کِتاب = کتاب
+                        
+                        شناخت ریشه به یادگیری واژگان و تشخیص ارتباط کلمات کمک می‌کند.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("کَتَبَ", "نوشت", "ریشه: ک ت ب"),
+                        GrammarExample("دَرَسَ", "درس خواند", "ریشه: د ر س"),
+                        GrammarExample("فَتَحَ", "باز کرد", "ریشه: ف ت ح")
+                    ),
+                    نکته = "در همه واژه‌های عربی الزاماً ریشه سه‌حرفی ساده دیده نمی‌شود؛ این قاعده درباره بسیاری از فعل‌های رایج صدق می‌کند."
                 )
-            }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Text(
-                text = "آموزش قواعد عربی",
-                color = Color.White,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.Bold
             )
-        }
+        ),
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(14.dp)
-        ) {
+        // ---------------- درس دوم ----------------
+        GrammarLesson(
+            lesson = 2,
+            title = "فعل ماضی و صرف آن",
+            description = """
+                فعل ماضی برای بیان کاری است که در گذشته انجام شده است.
+                در صرف فعل ماضی، انتهای فعل با توجه به فاعل تغییر می‌کند.
+                
+                برای یادگیری صرف، فعل «کَتَبَ» به معنی نوشت را بررسی می‌کنیم.
+                باید شکل فعل را برای گوینده، مخاطب و غایب بشناسیم.
+            """.trimIndent(),
+            rules = listOf(
 
-            Text(
-                text = "دستور زبان عربی هشتم",
-                color = GrammarGold,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
+                GrammarRule(
+                    id = 201,
+                    title = "۱. تعریف فعل ماضی",
+                    category = "فعل ماضی",
+                    summary = "فعل ماضی انجام شدن کار در گذشته را نشان می‌دهد.",
+                    explanation = """
+                        فعل ماضی معمولاً در فارسی با «رفت، نوشت، خواند، دید» ترجمه می‌شود.
+                        
+                        نمونه:
+                        ذَهَبَ = رفت
+                        کَتَبَ = نوشت
+                        قَرَأَ = خواند
+                        فَتَحَ = باز کرد
+                        جَلَسَ = نشست
+                        
+                        در عربی، شکل فعل با توجه به شخص و شمار فاعل تغییر می‌کند.
+                        بنابراین باید تفاوت مفرد، مثنی و جمع را یاد بگیریم.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("ذَهَبَ الوَلَدُ.", "پسر رفت."),
+                        GrammarExample("کَتَبَتِ البِنْتُ.", "دختر نوشت."),
+                        GrammarExample("قَرَأَ المُعَلِّمُ.", "معلم خواند.")
+                    ),
+                    نکته = "ترجمه فعل ماضی معمولاً با فعل گذشته فارسی انجام می‌شود."
+                ),
 
-            Spacer(modifier = Modifier.height(8.dp))
+                GrammarRule(
+                    id = 202,
+                    title = "۲. صرف فعل ماضی با فعل کَتَبَ",
+                    category = "صرف فعل",
+                    summary = "با تغییر پایان فعل، شخص و تعداد فاعل مشخص می‌شود.",
+                    explanation = """
+                        جدول کامل چهارده صیغه فعل ماضی «کَتَبَ»:
+                        
+                        غایب:
+                        هُوَ: کَتَبَ = او مرد نوشت.
+                        هُما: کَتَبا = آن دو مرد نوشتند.
+                        هُم: کَتَبوا = آنان مرد نوشتند.
+                        هِيَ: کَتَبَتْ = او زن نوشت.
+                        هُما: کَتَبَتا = آن دو زن نوشتند.
+                        هُنَّ: کَتَبْنَ = آنان زن نوشتند.
+                        
+                        مخاطب:
+                        أَنْتَ: کَتَبْتَ = تو مرد نوشتی.
+                        أَنْتُما: کَتَبْتُما = شما دو نفر نوشتید.
+                        أَنْتُم: کَتَبْتُم = شما مردان نوشتید.
+                        أَنْتِ: کَتَبْتِ = تو زن نوشتی.
+                        أَنْتُما: کَتَبْتُما = شما دو نفر نوشتید.
+                        أَنْتُنَّ: کَتَبْتُنَّ = شما زنان نوشتید.
+                        
+                        متکلم:
+                        أَنا: کَتَبْتُ = من نوشتم.
+                        نَحْنُ: کَتَبْنا = ما نوشتیم.
+                        
+                        نکته: در زبان عربی برای مثنی در غایب و مخاطب، صیغه جداگانه وجود دارد؛ اما شکل مثنی در مخاطب برای مذکر و مؤنث یکسان است.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("هُوَ کَتَبَ.", "او نوشت.", "مفرد مذکر غایب"),
+                        GrammarExample("هُما کَتَبا.", "آن دو مرد نوشتند.", "مثنی مذکر غایب"),
+                        GrammarExample("هُم کَتَبوا.", "آن مردان نوشتند.", "جمع مذکر غایب"),
+                        GrammarExample("هِيَ کَتَبَتْ.", "او نوشت.", "مفرد مؤنث غایب"),
+                        GrammarExample("هُنَّ کَتَبْنَ.", "آن زنان نوشتند.", "جمع مؤنث غایب"),
+                        GrammarExample("أَنْتَ کَتَبْتَ.", "تو نوشتی.", "مفرد مذکر مخاطب"),
+                        GrammarExample("أَنا کَتَبْتُ.", "من نوشتم.", "متکلم وحده"),
+                        GrammarExample("نَحْنُ کَتَبْنا.", "ما نوشتیم.", "متکلم مع‌الغیر")
+                    ),
+                    نکته = "به تفاوت کَتَبْتَ، کَتَبْتِ و کَتَبْتُ دقت کن؛ فقط حرکت و شناسه پایانی تغییر کرده است."
+                ),
 
-            Text(
-                text = "قواعد را درس به درس یاد بگیر و با مثال‌ها تمرین کن.",
-                color = Color.LightGray,
-                fontSize = 14.sp,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
+                GrammarRule(
+                    id = 203,
+                    title = "۳. شناسه‌های فعل ماضی",
+                    category = "شناسه و تشخیص فاعل",
+                    summary = "شناسه پایان فعل به ما کمک می‌کند فاعل را تشخیص دهیم.",
+                    explanation = """
+                        برخی شناسه‌های مهم فعل ماضی:
+                        
+                        ـَ : هُوَ، مفرد مذکر غایب
+                        ـَتْ : هِيَ، مفرد مؤنث غایب
+                        ـا : هُما، مثنی مذکر غایب
+                        ـَتا : هُما، مثنی مؤنث غایب
+                        ـوا : هُم، جمع مذکر غایب
+                        ـْنَ : هُنَّ، جمع مؤنث غایب
+                        ـْتَ : أَنْتَ، مفرد مذکر مخاطب
+                        ـْتِ : أَنْتِ، مفرد مؤنث مخاطب
+                        ـْتُما : أَنْتُما، مثنی مخاطب
+                        ـْتُم : أَنْتُم، جمع مذکر مخاطب
+                        ـْتُنَّ : أَنْتُنَّ، جمع مؤنث مخاطب
+                        ـْتُ : أَنا، متکلم وحده
+                        ـْنا : نَحْنُ، متکلم مع‌الغیر
+                        
+                        این شناسه‌ها را با مثال‌های مختلف تمرین کن تا هنگام آزمون سریع‌تر فاعل را تشخیص بدهی.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("کَتَبْتُ", "نوشتم", "شناسه تُ نشان‌دهنده من است."),
+                        GrammarExample("کَتَبْتِ", "نوشتی", "شناسه تِ نشان‌دهنده تو مؤنث است."),
+                        GrammarExample("کَتَبْنا", "نوشتیم", "شناسه نا نشان‌دهنده ما است."),
+                        GrammarExample("کَتَبوا", "نوشتند", "واو جماعت نشانه جمع مذکر غایب است.")
+                    ),
+                    نکته = "برای انتخاب ضمیر مناسب، فقط به معنی فارسی اکتفا نکن؛ شناسه پایانی فعل را هم بررسی کن."
+                ),
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Text(
-                text = "انتخاب درس",
-                color = GrammarGold,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // فهرست ده درس
-            GrammarData.lessons.forEach { item ->
-
-                val isSelected = selectedLesson == item.lesson
-
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clickable {
-                            selectedLesson = item.lesson
-                            expandedRuleId = -1
-                        },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected)
-                            GrammarGold
-                        else
-                            GrammarNavy
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(15.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "درس ${item.lesson}",
-                            color = if (isSelected)
-                                GrammarNavy
-                            else
-                                Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
-                        )
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Text(
-                            text = item.title,
-                            color = if (isSelected)
-                                GrammarNavy
-                            else
-                                GrammarGold,
-                            fontSize = 15.sp
-                        )
-
-                        Spacer(modifier = Modifier.weight(1f))
-
-                        Text(
-                            text = if (isSelected) "✓" else "مشاهده",
-                            color = if (isSelected)
-                                GrammarNavy
-                            else
-                                Color.White,
-                            fontSize = 13.sp
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-            if (lesson != null) {
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = GrammarNavy
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-
-                        Text(
-                            text = lesson.title,
-                            color = GrammarGold,
-                            fontSize = 21.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Text(
-                            text = lesson.description,
-                            color = Color.White,
-                            fontSize = 15.sp,
-                            lineHeight = 25.sp
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Text(
-                    text = "قواعد این درس",
-                    color = GrammarGold,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                GrammarRule(
+                    id = 204,
+                    title = "۴. منفی کردن فعل ماضی",
+                    category = "منفی‌سازی",
+                    summary = "برای منفی کردن فعل ماضی معمولاً از «ما» پیش از فعل استفاده می‌شود.",
+                    explanation = """
+                        برای منفی کردن فعل ماضی، «ما» را قبل از فعل قرار می‌دهیم.
+                        
+                        ساختار:
+                        ما + فعل ماضی
+                        
+                        مثال:
+                        ذَهَبَ = رفت
+                        ما ذَهَبَ = نرفت
+                        
+                        کَتَبْتُ = نوشتم
+                        ما کَتَبْتُ = ننوشتم
+                        
+                        قَرَأوا = خواندند
+                        ما قَرَأوا = نخواندند
+                        
+                        در این ساختار، شناسه فعل تغییر نمی‌کند و فقط «ما» به ابتدای آن اضافه می‌شود.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("ما ذَهَبَ عَلِيٌّ.", "علی نرفت."),
+                        GrammarExample("ما کَتَبْتُ الدَّرْسَ.", "من درس را ننوشتم."),
+                        GrammarExample("ما قَرَأوا الکِتابَ.", "آن‌ها کتاب را نخواندند.")
+                    ),
+                    نکته = "«ما» در این ساختار نشانه منفی کردن فعل ماضی است؛ آن را با «ما» به معنی چه چیزی اشتباه نگیر."
                 )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                lesson.rules.forEach { rule ->
-
-                    val isExpanded = expandedRuleId == rule.id
-
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 6.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = GrammarCream
-                        )
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    expandedRuleId =
-                                        if (isExpanded) -1 else rule.id
-                                }
-                                .padding(15.dp)
-                        ) {
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(
-                                        text = rule.title,
-                                        color = GrammarNavy,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-
-                                    Spacer(modifier = Modifier.height(5.dp))
-
-                                    Text(
-                                        text = rule.category,
-                                        color = GrammarGreen,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-
-                                Text(
-                                    text = if (isExpanded) "▲" else "▼",
-                                    color = GrammarNavy,
-                                    fontSize = 18.sp
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(9.dp))
-
-                            Text(
-                                text = rule.summary,
-                                color = GrammarNavy,
-                                fontSize = 14.sp,
-                                lineHeight = 22.sp
-                            )
-
-                            if (isExpanded) {
-
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(vertical = 12.dp),
-                                    color = Color.LightGray
-                                )
-
-                                Text(
-                                    text = "توضیح کامل قاعده",
-                                    color = GrammarGreen,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Spacer(modifier = Modifier.height(8.dp))
-
-                                Text(
-                                    text = rule.explanation,
-                                    color = Color.DarkGray,
-                                    fontSize = 14.sp,
-                                    lineHeight = 25.sp
-                                )
-
-                                Spacer(modifier = Modifier.height(15.dp))
-
-                                Text(
-                                    text = "مثال‌ها",
-                                    color = GrammarGreen,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Spacer(modifier = Modifier.height(8.dp))
-
-                                rule.examples.forEachIndexed { index, example ->
-
-                                    Card(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 5.dp),
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = Color.White
-                                        ),
-                                        shape = RoundedCornerShape(10.dp)
-                                    ) {
-                                        Column(
-                                            modifier = Modifier.padding(12.dp)
-                                        ) {
-                                            Text(
-                                                text = "مثال ${index + 1}",
-                                                color = GrammarGreen,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 12.sp
-                                            )
-
-                                            Spacer(modifier = Modifier.height(6.dp))
-
-                                            Text(
-                                                text = example.arabic,
-                                                color = GrammarNavy,
-                                                fontSize = 19.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.fillMaxWidth(),
-                                                textAlign = TextAlign.Right
-                                            )
-
-                                            Spacer(modifier = Modifier.height(6.dp))
-
-                                            Text(
-                                                text = example.translation,
-                                                color = Color.DarkGray,
-                                                fontSize = 14.sp
-                                            )
-
-                                            if (example.explanation.isNotBlank()) {
-                                                Spacer(modifier = Modifier.height(5.dp))
-
-                                                Text(
-                                                    text = example.explanation,
-                                                    color = Color.Gray,
-                                                    fontSize = 12.sp
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-
-                                if (rule.نکته.isNotBlank()) {
-                                    Spacer(modifier = Modifier.height(12.dp))
-
-                                    Card(
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = Color(0xFFFFE7B0)
-                                        ),
-                                        shape = RoundedCornerShape(10.dp)
-                                    ) {
-                                        Column(
-                                            modifier = Modifier.padding(12.dp)
-                                        ) {
-                                            Text(
-                                                text = "نکته مهم",
-                                                color = GrammarNavy,
-                                                fontWeight = FontWeight.Bold
-                                            )
-
-                                            Spacer(modifier = Modifier.height(5.dp))
-
-                                            Text(
-                                                text = rule.نکته,
-                                                color = GrammarNavy,
-                                                fontSize = 13.sp,
-                                                lineHeight = 22.sp
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Text(
-                text = "برای یادگیری بهتر، قواعد هر درس را به ترتیب مطالعه کن.",
-                color = Color.LightGray,
-                fontSize = 13.sp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 20.dp),
-                textAlign = TextAlign.Center
             )
-        }
-    }
-}
+        ),
+
+        // ---------------- درس سوم ----------------
+        GrammarLesson(
+            lesson = 3,
+            title = "فعل مضارع و صرف آن",
+            description = """
+                فعل مضارع معمولاً برای بیان کاری در زمان حال استفاده می‌شود.
+                این فعل می‌تواند با توجه به جمله مفهوم آینده نیز داشته باشد.
+                
+                برای ساخت فعل مضارع، در بسیاری از فعل‌های ساده از حروف مضارعه استفاده می‌کنیم.
+                چهار حرف اصلی مضارعه عبارت‌اند از: أ، ت، ی، ن.
+            """.trimIndent(),
+            rules = listOf(
+
+                GrammarRule(
+                    id = 301,
+                    title = "۱. تعریف فعل مضارع",
+                    category = "فعل مضارع",
+                    summary = "فعل مضارع معمولاً انجام کار در زمان حال را نشان می‌دهد.",
+                    explanation = """
+                        فعل مضارع در فارسی معمولاً با «می» ترجمه می‌شود.
+                        
+                        مثال:
+                        یَکْتُبُ = می‌نویسد
+                        یَذْهَبُ = می‌رود
+                        تَقْرَأُ = می‌خواند
+                        نَدْرُسُ = درس می‌خوانیم
+                        
+                        فعل مضارع از نظر شخص و شمار تغییر می‌کند.
+                        برای تشخیص آن باید به حرف آغازین و پایان فعل توجه کنیم.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("یَذْهَبُ الطّالِبُ.", "دانش‌آموز می‌رود."),
+                        GrammarExample("تَقْرَأُ فاطِمَةُ.", "فاطمه می‌خواند."),
+                        GrammarExample("نَکْتُبُ الدَّرْسَ.", "درس را می‌نویسیم.")
+                    ),
+                    نکته = "حروف مضارعه یکی از نشانه‌های مهم تشخیص فعل مضارع هستند."
+                ),
+
+                GrammarRule(
+                    id = 302,
+                    title = "۲. حروف مضارعه",
+                    category = "ساختار فعل مضارع",
+                    summary = "حروف أ، ت، ی و ن در ابتدای بسیاری از فعل‌های مضارع دیده می‌شوند.",
+                    explanation = """
+                        چهار حرف مضارعه عبارت‌اند از:
+                        
+                        أ = متکلم وحده، یعنی من
+                        ن = متکلم مع‌الغیر، یعنی ما
+                        ت = برای برخی صیغه‌های مخاطب و مؤنث غایب
+                        ی = برای برخی صیغه‌های غایب
+                        
+                        نمونه با فعل درس خواندن:
+                        أَدْرُسُ = درس می‌خوانم.
+                        نَدْرُسُ = درس می‌خوانیم.
+                        تَدْرُسُ = درس می‌خوانی یا او مؤنث درس می‌خواند.
+                        یَدْرُسُ = او مذکر درس می‌خواند.
+                        
+                        توجه:
+                        حرف ت به‌تنهایی همیشه به معنی «تو» نیست.
+                        برای تشخیص دقیق، باید پایان فعل و ضمیر یا فاعل جمله را هم بررسی کرد.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("أَکْتُبُ.", "می‌نویسم.", "متکلم وحده"),
+                        GrammarExample("نَکْتُبُ.", "می‌نویسیم.", "متکلم مع‌الغیر"),
+                        GrammarExample("تَکْتُبُ.", "می‌نویسی یا او مؤنث می‌نویسد.", "تشخیص با توجه به فاعل"),
+                        GrammarExample("یَکْتُبُ.", "او می‌نویسد.", "غایب مذکر")
+                    ),
+                    نکته = "حروف مضارعه را با عبارت «أَنَیْتُ» به خاطر بسپار."
+                ),
+
+                GrammarRule(
+                    id = 303,
+                    title = "۳. صرف فعل مضارع با یَکْتُبُ",
+                    category = "صرف فعل",
+                    summary = "فعل مضارع نیز با توجه به شخص، جنس و شمار فاعل صرف می‌شود.",
+                    explanation = """
+                        جدول چهارده صیغه فعل مضارع «کَتَبَ / یَکْتُبُ»:
+                        
+                        غایب:
+                        هُوَ: یَکْتُبُ = او مرد می‌نویسد.
+                        هُما: یَکْتُبانِ = آن دو مرد می‌نویسند.
+                        هُم: یَکْتُبونَ = آنان مرد می‌نویسند.
+                        هِيَ: تَکْتُبُ = او زن می‌نویسد.
+                        هُما: تَکْتُبانِ = آن دو زن می‌نویسند.
+                        هُنَّ: یَکْتُبْنَ = آنان زن می‌نویسند.
+                        
+                        مخاطب:
+                        أَنْتَ: تَکْتُبُ = تو مرد می‌نویسی.
+                        أَنْتُما: تَکْتُبانِ = شما دو نفر می‌نویسید.
+                        أَنْتُم: تَکْتُبونَ = شما مردان می‌نویسید.
+                        أَنْتِ: تَکْتُبینَ = تو زن می‌نویسی.
+                        أَنْتُما: تَکْتُبانِ = شما دو نفر می‌نویسید.
+                        أَنْتُنَّ: تَکْتُبْنَ = شما زنان می‌نویسید.
+                        
+                        متکلم:
+                        أَنا: أَکْتُبُ = من می‌نویسم.
+                        نَحْنُ: نَکْتُبُ = ما می‌نویسیم.
+                        
+                        این جدول را چند بار با صدای بلند بخوان و با فعل‌های دیگر تمرین کن.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("هُوَ یَکْتُبُ.", "او مرد می‌نویسد."),
+                        GrammarExample("هِيَ تَکْتُبُ.", "او زن می‌نویسد."),
+                        GrammarExample("هُم یَکْتُبونَ.", "آن مردان می‌نویسند."),
+                        GrammarExample("أَنْتِ تَکْتُبینَ.", "تو زن می‌نویسی."),
+                        GrammarExample("أَنا أَکْتُبُ.", "من می‌نویسم."),
+                        GrammarExample("نَحْنُ نَکْتُبُ.", "ما می‌نویسیم.")
+                    ),
+                    نکته = "در فعل مضارع، «ینَ» در پایان معمولاً نشانه مخاطب مؤنث مفرد است؛ مانند تَکْتُبینَ."
+                ),
+
+                GrammarRule(
+                    id = 304,
+                    title = "۴. تشخیص فعل مضارع از روی فاعل",
+                    category = "تشخیص ضمیر",
+                    summary = "یک شکل فعل مضارع ممکن است با توجه به فاعل، ترجمه‌های متفاوتی داشته باشد.",
+                    explanation = """
+                        بعضی شکل‌های فعل مضارع از نظر نوشتاری یکسان‌اند.
+                        
+                        مثال:
+                        تَکْتُبُ
+                        
+                        اگر فاعل «أَنْتَ» باشد:
+                        تو می‌نویسی.
+                        
+                        اگر فاعل «هِيَ» باشد:
+                        او زن می‌نویسد.
+                        
+                        بنابراین برای ترجمه درست، باید به ضمیر یا اسم فاعل در جمله توجه کنیم.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("أَنْتَ تَکْتُبُ.", "تو می‌نویسی.", "مخاطب مذکر"),
+                        GrammarExample("هِيَ تَکْتُبُ.", "او زن می‌نویسد.", "غایب مؤنث"),
+                        GrammarExample("فاطِمَةُ تَدْرُسُ.", "فاطمه درس می‌خواند.", "فاعل مؤنث")
+                    ),
+                    نکته = "هیچ‌وقت فقط با دیدن حرف ت در ابتدای فعل، ضمیر را قطعی انتخاب نکن."
+                )
+            )
+        ),
+
+        // ---------------- درس چهارم ----------------
+        GrammarLesson(
+            lesson = 4,
+            title = "فعل مستقبل و بیان آینده",
+            description = """
+                برای بیان کاری که در آینده انجام خواهد شد، می‌توان از فعل مضارع همراه با نشانه‌های آینده استفاده کرد.
+                دو نشانه مهم آینده «سَـ» و «سَوفَ» هستند.
+            """.trimIndent(),
+            rules = listOf(
+
+                GrammarRule(
+                    id = 401,
+                    title = "۱. ساخت فعل مستقبل با سَـ",
+                    category = "فعل مستقبل",
+                    summary = "با افزودن سَـ به ابتدای فعل مضارع، مفهوم آینده ایجاد می‌شود.",
+                    explanation = """
+                        ساختار:
+                        سَـ + فعل مضارع
+                        
+                        مثال:
+                        یَذْهَبُ = می‌رود
+                        سَیَذْهَبُ = خواهد رفت
+                        
+                        یَکْتُبُ = می‌نویسد
+                        سَیَکْتُبُ = خواهد نوشت
+                        
+                        سَـ به ابتدای فعل مضارع متصل می‌شود و جدا نوشته نمی‌شود.
+                        این نشانه در ترجمه فارسی معمولاً با «خواهد» بیان می‌شود.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("سَأَذْهَبُ إِلَی المَدْرَسَةِ.", "به مدرسه خواهم رفت."),
+                        GrammarExample("سَیَکْتُبُ عَلِيٌّ.", "علی خواهد نوشت."),
+                        GrammarExample("سَنَدْرُسُ اللُّغَةَ العَرَبِيَّةَ.", "زبان عربی را خواهیم آموخت.")
+                    ),
+                    نکته = "سَـ به فعل مضارع می‌چسبد؛ مانند سَیَکْتُبُ."
+                ),
+
+                GrammarRule(
+                    id = 402,
+                    title = "۲. ساخت مستقبل با سَوفَ",
+                    category = "فعل مستقبل",
+                    summary = "سَوفَ پیش از فعل مضارع می‌آید و آینده را نشان می‌دهد.",
+                    explanation = """
+                        ساختار:
+                        سَوفَ + فعل مضارع
+                        
+                        مثال:
+                        سَوفَ أَذْهَبُ = خواهم رفت.
+                        سَوفَ نَدْرُسُ = درس خواهیم خواند.
+                        سَوفَ یَنْجَحُ = موفق خواهد شد.
+                        
+                        تفاوت ظاهری:
+                        سَـ به فعل می‌چسبد.
+                        سَوفَ به صورت یک کلمه جدا پیش از فعل قرار می‌گیرد.
+                        
+                        هر دو برای بیان آینده استفاده می‌شوند.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("سَوفَ أَذْهَبُ إِلَی البَیْتِ.", "به خانه خواهم رفت."),
+                        GrammarExample("سَوفَ تَنْجَحُ.", "موفق خواهی شد / موفق خواهد شد.", "معنی دقیق با توجه به فاعل مشخص می‌شود."),
+                        GrammarExample("سَوفَ نَقْرَأُ الکِتابَ.", "کتاب را خواهیم خواند.")
+                    ),
+                    نکته = "در سؤال‌های تشخیص زمان، دیدن سَوفَ نشانه روشن مستقبل است."
+                ),
+
+                GrammarRule(
+                    id = 403,
+                    title = "۳. تفاوت ماضی، مضارع و مستقبل",
+                    category = "مقایسه زمان‌ها",
+                    summary = "یک فعل می‌تواند در سه زمان اصلی شکل‌های متفاوتی داشته باشد.",
+                    explanation = """
+                        فعل «ذَهَبَ» را مقایسه کن:
+                        
+                        ماضی:
+                        ذَهَبَ = رفت
+                        
+                        مضارع:
+                        یَذْهَبُ = می‌رود
+                        
+                        مستقبل:
+                        سَیَذْهَبُ = خواهد رفت
+                        سَوفَ یَذْهَبُ = خواهد رفت
+                        
+                        برای تشخیص زمان:
+                        ۱. اگر شکل فعل ماضی باشد، معنی گذشته دارد.
+                        ۲. اگر فعل مضارع باشد، معمولاً معنی حال دارد.
+                        ۳. اگر سَـ یا سَوفَ پیش از مضارع باشد، آینده است.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("دَرَسَ الطّالِبُ.", "دانش‌آموز درس خواند.", "ماضی"),
+                        GrammarExample("یَدْرُسُ الطّالِبُ.", "دانش‌آموز درس می‌خواند.", "مضارع"),
+                        GrammarExample("سَیَدْرُسُ الطّالِبُ.", "دانش‌آموز درس خواهد خواند.", "مستقبل")
+                    ),
+                    نکته = "برای تبدیل ماضی به مستقبل، ابتدا فعل مضارع همان فعل را پیدا کن و سپس سَـ یا سَوفَ را اضافه کن."
+                )
+            )
+        ),
+
+        // ---------------- درس پنجم ----------------
+        GrammarLesson(
+            lesson = 5,
+            title = "منفی‌سازی فعل‌ها",
+            description = """
+                در زبان عربی برای منفی کردن فعل‌ها از ابزارهای مختلفی استفاده می‌شود.
+                انتخاب ابزار منفی‌ساز به زمان فعل و نوع جمله بستگی دارد.
+                
+                در این درس، تفاوت «ما»، «لا» و «لَنْ» را یاد می‌گیریم.
+            """.trimIndent(),
+            rules = listOf(
+
+                GrammarRule(
+                    id = 501,
+                    title = "۱. منفی کردن فعل ماضی با ما",
+                    category = "منفی‌سازی",
+                    summary = "ما پیش از فعل ماضی می‌آید و انجام نشدن کار در گذشته را نشان می‌دهد.",
+                    explanation = """
+                        ساختار:
+                        ما + فعل ماضی
+                        
+                        مثال:
+                        ذَهَبَ = رفت
+                        ما ذَهَبَ = نرفت
+                        
+                        کَتَبَ = نوشت
+                        ما کَتَبَ = ننوشت
+                        
+                        قَرَأْتُ = خواندم
+                        ما قَرَأْتُ = نخواندم
+                        
+                        شناسه فعل بعد از افزودن ما همچنان حفظ می‌شود.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("ما ذَهَبْتُ إِلَی المَدْرَسَةِ.", "به مدرسه نرفتم."),
+                        GrammarExample("ما کَتَبَ الوَلَدُ.", "پسر ننوشت."),
+                        GrammarExample("ما نَجَحوا.", "آن‌ها موفق نشدند.")
+                    ),
+                    نکته = "ما + ماضی، معمولاً برای منفی کردن گذشته به کار می‌رود."
+                ),
+
+                GrammarRule(
+                    id = 502,
+                    title = "۲. منفی کردن فعل مضارع با لا",
+                    category = "منفی‌سازی",
+                    summary = "لا پیش از مضارع می‌آید و انجام ندادن کار را در زمان حال بیان می‌کند.",
+                    explanation = """
+                        ساختار:
+                        لا + فعل مضارع
+                        
+                        مثال:
+                        یَکْتُبُ = می‌نویسد
+                        لا یَکْتُبُ = نمی‌نویسد
+                        
+                        أَذْهَبُ = می‌روم
+                        لا أَذْهَبُ = نمی‌روم
+                        
+                        تَقْرَأُ = می‌خوانی / او مؤنث می‌خواند
+                        لا تَقْرَأُ = نمی‌خوانی / او مؤنث نمی‌خواند
+                        
+                        در این کاربرد، فعل مضارع منفی می‌شود و معمولاً شناسه آن حفظ می‌شود.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("لا أَکْذِبُ.", "دروغ نمی‌گویم."),
+                        GrammarExample("لا یَذْهَبُ عَلِيٌّ.", "علی نمی‌رود."),
+                        GrammarExample("لا نَلْعَبُ فِي الصَّفِّ.", "در کلاس بازی نمی‌کنیم.")
+                    ),
+                    نکته = "لا + مضارع را معمولاً با «نمی‌...» ترجمه می‌کنیم."
+                ),
+
+                GrammarRule(
+                    id = 503,
+                    title = "۳. منفی کردن آینده با لَنْ",
+                    category = "منفی‌سازی",
+                    summary = "لَنْ پیش از مضارع می‌آید و انجام نشدن کار در آینده را بیان می‌کند.",
+                    explanation = """
+                        این مبحث تکمیلی است.
+                        
+                        ساختار:
+                        لَنْ + فعل مضارع
+                        
+                        مثال:
+                        یَذْهَبُ = می‌رود
+                        لَنْ یَذْهَبَ = هرگز نخواهد رفت / نخواهد رفت
+                        
+                        لَنْ أَکْتُبَ = نخواهم نوشت.
+                        لَنْ نَتْرُکَ = ترک نخواهیم کرد.
+                        
+                        نکته دستوری:
+                        فعل مضارع پس از لَنْ منصوب می‌شود.
+                        در بسیاری از فعل‌های سالم، حرکت پایانی آن به فتحه تغییر می‌کند.
+                        
+                        مثال:
+                        یَکْتُبُ ← لَنْ یَکْتُبَ
+                        
+                        این قاعده برای آموزش کامل‌تر زبان عربی اضافه شده و ممکن است فراتر از مطالب اصلی کتاب هشتم باشد.
+                    """.trimIndent(),
+                    examples = listOf(
+                        GrammarExample("لَنْ أَذْهَبَ إِلَی السُّوقِ.", "به بازار نخواهم رفت."),
+                        GrammarExample("لَنْ یَنْجَحَ الکَسْلانُ.", "فرد تنبل موفق نخواهد شد."),
+                        GrammarExample("لَنْ نَنْسیَ أَصْدِقاءَنا.", "دوستانمان را فراموش نخواهیم کرد.")
+                    ),
+                    نکته = "لَنْ را با لا اشتباه نکن: لا معمولاً مضارع را در زمان حال منفی می‌کند؛ لَنْ آینده را منفی می‌کند.",
+                    isSupplementary = true
+                )
+            )
+        )
+    )
