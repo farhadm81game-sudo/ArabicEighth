@@ -3,8 +3,6 @@ package com.farhad.arabiceighth
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,6 +29,7 @@ fun VocabularyQuizScreen(
     lessonNumber: Int,
     onBack: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val lesson = VocabularyData.getLesson(lessonNumber)
 
     if (lesson == null || lesson.words.size < 4) {
@@ -87,6 +86,19 @@ fun VocabularyQuizScreen(
         mutableStateOf(false)
     }
 
+    // ثبت خودکار نتیجه آزمون در کارنامه
+    // این بخش با هر بار بازترکیب صفحه، نتیجه را دوباره ثبت نمی‌کند.
+    LaunchedEffect(finished) {
+        if (finished) {
+            ArabicProgressManager.recordResult(
+                context = context,
+                category = "آزمون واژگان درس $lessonNumber",
+                correctAnswers = correctCount,
+                totalQuestions = questions.size
+            )
+        }
+    }
+
     val question = questions[questionIndex]
 
     if (finished) {
@@ -127,6 +139,15 @@ fun VocabularyQuizScreen(
                 text = "نمره شما: ${"%.1f".format(java.util.Locale.US, score)} از ۲۰",
                 color = QuizGold,
                 fontSize = 25.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                text = "نتیجه شما در کارنامه ذخیره شد.",
+                color = QuizGreen,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
 
