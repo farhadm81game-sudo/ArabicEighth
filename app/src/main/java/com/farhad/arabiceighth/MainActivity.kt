@@ -1,31 +1,38 @@
+
 package com.farhad.arabiceighth
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Navy = Color(0xFF102747)
-private val DarkBlue = Color(0xFF18395E)
-private val Gold = Color(0xFFFFC857)
-private val Cream = Color(0xFFFFF8E8)
-private val White = Color.White
-private val Green = Color(0xFF23865A)
+private val MainNavy = Color(0xFF102447)
+private val MainBlue = Color(0xFF1B355E)
+private val MainGold = Color(0xFFFFC857)
+private val MainCream = Color(0xFFF4F6FA)
+
+private const val PROFILE_PREFS = "arabic_eighth_profile"
+private const val KEY_STUDENT_NAME = "student_name"
+private const val KEY_OWNER_MESSAGE_HIDDEN = "owner_message_hidden"
 
 class MainActivity : ComponentActivity() {
 
@@ -33,216 +40,357 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            MaterialTheme {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = MainGold,
+                    onPrimary = MainNavy,
+                    secondary = MainGold,
+                    background = MainNavy,
+                    onBackground = Color.White,
+                    surface = MainBlue,
+                    onSurface = Color.White
+                )
+            ) {
                 ArabicEighthApp()
             }
         }
     }
 }
 
-@Composable
-fun ArabicEighthApp() {
+private data class MainMenuItem(
+    val title: String,
+    val subtitle: String,
+    val emoji: String,
+    val screen: String
+)
 
-    var currentScreen by remember { mutableStateOf("home") }
-    var selectedLesson by remember { mutableIntStateOf(1) }
+@Composable
+private fun ArabicEighthApp() {
+
+    val context = LocalContext.current
+    val preferences = remember {
+        context.getSharedPreferences(
+            PROFILE_PREFS,
+            android.content.Context.MODE_PRIVATE
+        )
+    }
+
+    var studentName by remember {
+        mutableStateOf(
+            preferences.getString(KEY_STUDENT_NAME, "") ?: ""
+        )
+    }
+
+    var ownerDialog by remember {
+        mutableStateOf(
+            !preferences.getBoolean(KEY_OWNER_MESSAGE_HIDDEN, false)
+        )
+    }
+
+    var nameDialog by remember {
+        mutableStateOf(false)
+    }
+
+    var nameInput by remember {
+        mutableStateOf(studentName)
+    }
+
+    var currentScreen by remember {
+        mutableStateOf("home")
+    }
+
+    val screenHistory = remember {
+        mutableStateListOf<String>()
+    }
+
+    var selectedLesson by remember {
+        mutableIntStateOf(1)
+    }
+
+    fun navigate(screen: String) {
+        screenHistory.add(currentScreen)
+        currentScreen = screen
+    }
 
     fun goBack() {
-        currentScreen = when (currentScreen) {
-            "lessons" -> "home"
-            "lessonMenu" -> "lessons"
-            "vocabulary" -> "lessonMenu"
-            "flashcards" -> "lessonMenu"
-            "quiz" -> "lessonMenu"
-            "grammar" -> "home"
-            else -> "home"
+        if (screenHistory.isNotEmpty()) {
+            currentScreen = screenHistory.removeAt(
+                screenHistory.lastIndex
+            )
+        } else {
+            currentScreen = "home"
         }
     }
 
-    BackHandler(
-        enabled = currentScreen != "home"
-    ) {
+    BackHandler(enabled = currentScreen != "home") {
         goBack()
+    }
+
+    LaunchedEffect(ownerDialog, studentName) {
+        if (!ownerDialog && studentName.isBlank()) {
+            nameDialog = true
+        }
+    }
+
+    if (ownerDialog) {
+
+        var doNotShowAgain by remember {
+            mutableStateOf(false)
+        }
+
+        AlertDialog(
+            onDismissRequest = {
+                ownerDialog = false
+            },
+            containerColor = MainCream,
+            title = {
+                Text(
+                    "اطلاعیه مالکیت نرم‌افزار",
+                    color = MainNavy,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            },
+            text = {
+                Column {
+                    Text(
+                        "این نرم افزار کار گروهی انجمن اولیای دبیرستان هدایت میباشد و هر گونه فروش یا سو استفاده از نرم افزار پیگرد قانونی و انحصاری مدرسه هدایت (شریعتی) میباشد پاییز 1405",
+                        color = MainNavy,
+                        fontSize = 15.sp,
+                        lineHeight = 25.sp,
+                        textAlign = TextAlign.Justify
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = doNotShowAgain,
+                            onCheckedChange = {
+                                doNotShowAgain = it
+                            },
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = MainNavy
+                            )
+                        )
+
+                        Text(
+                            "دیگر این پیام نمایش داده نشود",
+                            color = MainNavy,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (doNotShowAgain) {
+                            preferences.edit()
+                                .putBoolean(
+                                    KEY_OWNER_MESSAGE_HIDDEN,
+                                    true
+                                )
+                                .apply()
+                        }
+
+                        ownerDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MainNavy
+                    )
+                ) {
+                    Text("متوجه شدم")
+                }
+            }
+        )
+    }
+
+    if (nameDialog && !ownerDialog) {
+
+        AlertDialog(
+            onDismissRequest = {},
+            containerColor = MainCream,
+            title = {
+                Text(
+                    "به عربی هشتم خوش آمدی!",
+                    color = MainNavy,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column {
+                    Text(
+                        "برای شروع، نام و نام خانوادگی خودت را وارد کن.",
+                        color = MainNavy
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = nameInput,
+                        onValueChange = {
+                            nameInput = it
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = {
+                            Text("نام و نام خانوادگی")
+                        },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = MainNavy,
+                            unfocusedTextColor = MainNavy,
+                            focusedLabelColor = MainNavy,
+                            unfocusedLabelColor = MainNavy,
+                            focusedBorderColor = MainNavy,
+                            unfocusedBorderColor = MainBlue
+                        )
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val cleanedName = nameInput.trim()
+
+                        if (cleanedName.isNotBlank()) {
+                            studentName = cleanedName
+
+                            preferences.edit()
+                                .putString(
+                                    KEY_STUDENT_NAME,
+                                    cleanedName
+                                )
+                                .apply()
+
+                            nameDialog = false
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MainNavy
+                    )
+                ) {
+                    Text("شروع یادگیری")
+                }
+            }
+        )
     }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Navy
+        color = MainNavy
     ) {
 
         when (currentScreen) {
 
-            "home" -> HomeScreen(
-                onVocabularyClick = {
-                    currentScreen = "lessons"
-                },
-                onGrammarClick = {
-                    currentScreen = "grammar"
-                }
-            )
-
-            "lessons" -> LessonListScreen(
-                onBack = { currentScreen = "home" },
-                onLessonClick = { number ->
-                    selectedLesson = number
-                    currentScreen = "lessonMenu"
-                }
-            )
-
-            "lessonMenu" -> LessonMenuScreen(
-                lessonNumber = selectedLesson,
-                onBack = { currentScreen = "lessons" },
-                onVocabulary = {
-                    currentScreen = "vocabulary"
-                },
-                onFlashcards = {
-                    currentScreen = "flashcards"
-                },
-                onQuiz = {
-                    currentScreen = "quiz"
-                }
-            )
-
-            "vocabulary" -> VocabularyScreen(
-                lessonNumber = selectedLesson,
-                onBack = { currentScreen = "lessonMenu" }
-            )
-
-            "flashcards" -> FlashcardScreen(
-                lessonNumber = selectedLesson,
-                onBack = { currentScreen = "lessonMenu" }
-            )
-
-            "quiz" -> VocabularyQuizScreen(
-                lessonNumber = selectedLesson,
-                onBack = { currentScreen = "lessonMenu" }
-            )
-
-            "grammar" -> GrammarScreen(
-                onBack = { currentScreen = "home" }
-            )
-        }
-    }
-}
-
-@Composable
-private fun HomeScreen(
-    onVocabularyClick: () -> Unit,
-    onGrammarClick: () -> Unit
-) {
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Navy)
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Spacer(Modifier.height(35.dp))
-
-        Text(
-            text = "عَرَبِيّ",
-            color = Gold,
-            fontSize = 42.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            text = "آموزش هوشمند عربی هشتم",
-            color = White,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            text = "یادگیری آسان، تمرین و پیشرفت",
-            color = Cream,
-            fontSize = 15.sp
-        )
-
-        Spacer(Modifier.height(35.dp))
-
-        HomeMenuCard(
-            emoji = "📚",
-            title = "آموزش لغات",
-            description = "واژگان ده درس کتاب درسی",
-            onClick = onVocabularyClick
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        HomeMenuCard(
-            emoji = "📝",
-            title = "آموزش قواعد",
-            description = "یادگیری قواعد و مثال‌های آموزشی",
-            onClick = onGrammarClick
-        )
-
-        Spacer(Modifier.weight(1f))
-
-        Text(
-            text = "عربی هشتم | نسخه آموزشی",
-            color = Gold,
-            fontSize = 13.sp
-        )
-
-        Spacer(Modifier.height(12.dp))
-    }
-}
-
-@Composable
-private fun HomeMenuCard(
-    emoji: String,
-    title: String,
-    description: String,
-    onClick: () -> Unit
-) {
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Cream
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 5.dp
-        )
-    ) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            Text(
-                text = emoji,
-                fontSize = 36.sp
-            )
-
-            Spacer(Modifier.width(18.dp))
-
-            Column {
-                Text(
-                    text = title,
-                    color = Navy,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+            "home" -> {
+                MainHomeScreen(
+                    studentName = studentName,
+                    onNavigate = { navigate(it) }
                 )
+            }
 
-                Spacer(Modifier.height(5.dp))
+            "lessons" -> {
+                LessonSelectionScreen(
+                    onBack = { goBack() },
+                    onSelectLesson = {
+                        selectedLesson = it
+                        navigate("lessonMenu")
+                    }
+                )
+            }
 
-                Text(
-                    text = description,
-                    color = DarkBlue,
-                    fontSize = 13.sp
+            "lessonMenu" -> {
+                LessonMenuScreen(
+                    lessonNumber = selectedLesson,
+                    onBack = { goBack() },
+                    onVocabulary = {
+                        navigate("vocabulary")
+                    },
+                    onFlashcards = {
+                        navigate("flashcards")
+                    },
+                    onQuiz = {
+                        navigate("quiz")
+                    }
+                )
+            }
+
+            "vocabulary" -> {
+                VocabularyListScreen(
+                    lessonNumber = selectedLesson,
+                    onBack = { goBack() }
+                )
+            }
+
+            "flashcards" -> {
+                FlashcardScreen(
+                    lessonNumber = selectedLesson,
+                    onBack = { goBack() }
+                )
+            }
+
+            "quiz" -> {
+                VocabularyQuizScreen(
+                    lessonNumber = selectedLesson,
+                    onBack = { goBack() }
+                )
+            }
+
+            "grammar" -> {
+                GrammarScreen(
+                    onBack = { goBack() }
+                )
+            }
+
+            "grammarPractice" -> {
+                GrammarPracticeScreen(
+                    onBack = { goBack() }
+                )
+            }
+
+            "leitner" -> {
+                LeitnerScreen(
+                    onBack = { goBack() }
+                )
+            }
+
+            "pictureQuiz" -> {
+                PictureQuizScreen(
+                    onBack = { goBack() }
+                )
+            }
+
+            "translation" -> {
+                TranslationScreen(
+                    onBack = { goBack() }
+                )
+            }
+
+            "conversation" -> {
+                ConversationScreen(
+                    onBack = { goBack() }
+                )
+            }
+
+            "bookExercises" -> {
+                BookExercisesScreen(
+                    onBack = { goBack() }
+                )
+            }
+
+            "progress" -> {
+                ProgressScreen(
+                    onBack = { goBack() }
+                )
+            }
+
+            else -> {
+                MainHomeScreen(
+                    studentName = studentName,
+                    onNavigate = { navigate(it) }
                 )
             }
         }
@@ -250,16 +398,191 @@ private fun HomeMenuCard(
 }
 
 @Composable
-private fun LessonListScreen(
+private fun MainHomeScreen(
+    studentName: String,
+    onNavigate: (String) -> Unit
+) {
+
+    val menuItems = listOf(
+        MainMenuItem(
+            "آموزش لغات",
+            "واژه‌های هر ۱۰ درس",
+            "📚",
+            "lessons"
+        ),
+        MainMenuItem(
+            "قواعد عربی",
+            "آموزش قواعد درس‌ها",
+            "🧩",
+            "grammar"
+        ),
+        MainMenuItem(
+            "تمرین قواعد",
+            "صرف و تشخیص فعل",
+            "✍️",
+            "grammarPractice"
+        ),
+        MainMenuItem(
+            "تمرین‌های کتاب",
+            "سؤال‌های آموزشی کتاب",
+            "📖",
+            "bookExercises"
+        ),
+        MainMenuItem(
+            "آزمون تصویری",
+            "یادگیری با تصویر",
+            "🖼️",
+            "pictureQuiz"
+        ),
+        MainMenuItem(
+            "ترجمه",
+            "تمرین ترجمه عربی و فارسی",
+            "🌐",
+            "translation"
+        ),
+        MainMenuItem(
+            "مکالمه",
+            "پرسش و پاسخ عربی",
+            "💬",
+            "conversation"
+        ),
+        MainMenuItem(
+            "مرور لایتنر",
+            "مرور هوشمند واژه‌ها",
+            "🔁",
+            "leitner"
+        ),
+        MainMenuItem(
+            "کارنامه من",
+            "مشاهده پیشرفت آموزشی",
+            "🏆",
+            "progress"
+        )
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Text(
+            "عربی هشتم",
+            fontSize = 31.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = MainGold
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            if (studentName.isNotBlank())
+                "سلام، $studentName عزیز 🌷"
+            else
+                "به دنیای یادگیری عربی خوش آمدی",
+            color = Color.White,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            "قدم‌به‌قدم تا تسلط بر عربی",
+            color = MainCream,
+            fontSize = 14.sp
+        )
+
+        Spacer(Modifier.height(24.dp))
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(590.dp),
+            contentPadding = PaddingValues(bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            userScrollEnabled = true
+        ) {
+
+            items(menuItems) { item ->
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(145.dp)
+                        .clickable {
+                            onNavigate(item.screen)
+                        },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MainBlue
+                    ),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 4.dp
+                    )
+                ) {
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+
+                        Text(
+                            item.emoji,
+                            fontSize = 31.sp
+                        )
+
+                        Spacer(Modifier.height(8.dp))
+
+                        Text(
+                            item.title,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MainGold,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(Modifier.height(5.dp))
+
+                        Text(
+                            item.subtitle,
+                            fontSize = 11.sp,
+                            color = MainCream,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            "نرم‌افزار آموزشی عربی پایه هشتم",
+            color = MainCream,
+            fontSize = 12.sp
+        )
+    }
+}
+
+@Composable
+private fun LessonSelectionScreen(
     onBack: () -> Unit,
-    onLessonClick: (Int) -> Unit
+    onSelectLesson: (Int) -> Unit
 ) {
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Navy)
-            .padding(16.dp)
+            .padding(18.dp)
     ) {
 
         ScreenHeader(
@@ -267,24 +590,35 @@ private fun LessonListScreen(
             onBack = onBack
         )
 
+        Spacer(Modifier.height(18.dp))
+
+        Text(
+            "یکی از درس‌های کتاب را انتخاب کن.",
+            color = MainCream,
+            fontSize = 15.sp
+        )
+
         Spacer(Modifier.height(15.dp))
 
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
         ) {
 
-            items(VocabularyData.lessons) { lesson ->
+            VocabularyData.lessons.forEach { lesson ->
 
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(vertical = 6.dp)
                         .clickable {
-                            onLessonClick(lesson.lesson)
+                            onSelectLesson(lesson.lesson)
                         },
                     colors = CardDefaults.cardColors(
-                        containerColor = Cream
+                        containerColor = MainBlue
                     ),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(15.dp)
                 ) {
 
                     Row(
@@ -295,34 +629,26 @@ private fun LessonListScreen(
                     ) {
 
                         Text(
-                            text = "📖",
-                            fontSize = 27.sp
+                            "درس ${lesson.lesson}",
+                            color = MainGold,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
                         )
 
-                        Spacer(Modifier.width(15.dp))
-
-                        Column(
-                            modifier = Modifier.weight(1f)
-                        ) {
-
-                            Text(
-                                text = "درس ${lesson.lesson}",
-                                color = Navy,
-                                fontSize = 19.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            Text(
-                                text = lesson.title,
-                                color = DarkBlue,
-                                fontSize = 14.sp
-                            )
-                        }
+                        Spacer(Modifier.weight(1f))
 
                         Text(
-                            text = "←",
-                            color = Navy,
-                            fontSize = 25.sp
+                            "${lesson.words.size} واژه",
+                            color = Color.White,
+                            fontSize = 14.sp
+                        )
+
+                        Spacer(Modifier.width(10.dp))
+
+                        Text(
+                            "←",
+                            color = MainGold,
+                            fontSize = 22.sp
                         )
                     }
                 }
@@ -340,10 +666,11 @@ private fun LessonMenuScreen(
     onQuiz: () -> Unit
 ) {
 
+    val lesson = VocabularyData.getLesson(lessonNumber)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Navy)
             .padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -353,65 +680,56 @@ private fun LessonMenuScreen(
             onBack = onBack
         )
 
-        Spacer(Modifier.height(35.dp))
+        Spacer(Modifier.height(25.dp))
 
         Text(
-            text = "بخش موردنظر را انتخاب کن",
-            color = Gold,
-            fontSize = 20.sp,
+            lesson?.title ?: "درس $lessonNumber",
+            color = MainGold,
+            fontSize = 22.sp,
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(Modifier.height(25.dp))
+        Spacer(Modifier.height(12.dp))
 
-        HomeMenuCard(
-            emoji = "📚",
-            title = "فهرست واژگان",
-            description = "مشاهده معنی و تلفظ لغات",
+        Text(
+            "تعداد واژه‌ها: ${lesson?.words?.size ?: 0}",
+            color = MainCream,
+            fontSize = 15.sp
+        )
+
+        Spacer(Modifier.height(30.dp))
+
+        MenuActionButton(
+            title = "فهرست واژگان درس",
+            emoji = "📖",
             onClick = onVocabulary
         )
 
-        Spacer(Modifier.height(16.dp))
-
-        HomeMenuCard(
+        MenuActionButton(
+            title = "فلش‌کارت آموزشی",
             emoji = "🃏",
-            title = "فلش کارت",
-            description = "تمرین و یادگیری با کارت‌های آموزشی",
             onClick = onFlashcards
         )
 
-        Spacer(Modifier.height(16.dp))
-
-        HomeMenuCard(
-            emoji = "🎯",
-            title = "آزمون چهارگزینه‌ای",
-            description = "سنجش یادگیری واژگان درس",
+        MenuActionButton(
+            title = "آزمون واژگان",
+            emoji = "📝",
             onClick = onQuiz
         )
     }
 }
 
 @Composable
-private fun VocabularyScreen(
+private fun VocabularyListScreen(
     lessonNumber: Int,
     onBack: () -> Unit
 ) {
 
     val lesson = VocabularyData.getLesson(lessonNumber)
 
-    var searchText by remember {
-        mutableStateOf("")
-    }
-
-    val filteredWords = lesson?.words?.filter {
-        it.arabic.contains(searchText.trim()) ||
-                it.meaning.contains(searchText.trim())
-    } ?: emptyList()
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Navy)
             .padding(16.dp)
     ) {
 
@@ -420,64 +738,44 @@ private fun VocabularyScreen(
             onBack = onBack
         )
 
-        Spacer(Modifier.height(12.dp))
-
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = { searchText = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = {
-                Text("جستجوی واژه یا معنی...")
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = White,
-                unfocusedTextColor = White,
-                focusedBorderColor = Gold,
-                unfocusedBorderColor = Cream,
-                focusedLabelColor = Gold,
-                cursorColor = Gold
-            )
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        Text(
-            text = "تعداد واژگان: ${filteredWords.size}",
-            color = Gold,
-            fontSize = 14.sp
-        )
-
-        Spacer(Modifier.height(10.dp))
-
         if (lesson == null) {
 
             Text(
-                text = "درس موردنظر پیدا نشد.",
-                color = White
+                "واژگان این درس پیدا نشد.",
+                color = Color.White
             )
 
         } else {
 
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            Text(
+                "${lesson.words.size} واژه",
+                color = MainGold,
+                fontSize = 15.sp,
+                modifier = Modifier.padding(vertical = 12.dp)
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
             ) {
 
-                items(filteredWords) { word ->
+                lesson.words.forEachIndexed { index, word ->
 
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 5.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = Cream
+                            containerColor = MainBlue
                         ),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(14.dp)
                     ) {
 
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp)
+                                .padding(14.dp)
                         ) {
 
                             Row(
@@ -486,9 +784,9 @@ private fun VocabularyScreen(
                             ) {
 
                                 Text(
-                                    text = word.arabic,
-                                    color = Navy,
-                                    fontSize = 25.sp,
+                                    "${index + 1}. ${word.arabic}",
+                                    color = MainGold,
+                                    fontSize = 21.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -500,17 +798,10 @@ private fun VocabularyScreen(
 
                             Spacer(Modifier.height(8.dp))
 
-                            HorizontalDivider(
-                                color = Color.LightGray
-                            )
-
-                            Spacer(Modifier.height(8.dp))
-
                             Text(
-                                text = word.meaning,
-                                color = Green,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
+                                word.meaning,
+                                color = Color.White,
+                                fontSize = 17.sp
                             )
 
                             if (word.note.isNotBlank()) {
@@ -518,8 +809,8 @@ private fun VocabularyScreen(
                                 Spacer(Modifier.height(5.dp))
 
                                 Text(
-                                    text = word.note,
-                                    color = DarkBlue,
+                                    word.note,
+                                    color = MainCream,
                                     fontSize = 13.sp
                                 )
                             }
@@ -540,28 +831,76 @@ private fun ScreenHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .padding(bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
 
-        TextButton(
-            onClick = onBack
-        ) {
+        TextButton(onClick = onBack) {
             Text(
-                text = "بازگشت",
-                color = Gold,
-                fontSize = 15.sp
+                "بازگشت",
+                color = MainGold
             )
         }
 
         Spacer(Modifier.weight(1f))
 
         Text(
-            text = title,
-            color = White,
+            title,
+            color = MainGold,
             fontSize = 21.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            fontWeight = FontWeight.Bold
         )
+    }
+}
+
+@Composable
+private fun MenuActionButton(
+    title: String,
+    emoji: String,
+    onClick: () -> Unit
+) {
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .clickable {
+                onClick()
+            },
+        colors = CardDefaults.cardColors(
+            containerColor = MainBlue
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            Text(
+                emoji,
+                fontSize = 27.sp
+            )
+
+            Spacer(Modifier.width(15.dp))
+
+            Text(
+                title,
+                color = Color.White,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            Text(
+                "←",
+                color = MainGold,
+                fontSize = 23.sp
+            )
+        }
     }
 }
