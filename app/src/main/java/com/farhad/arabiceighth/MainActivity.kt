@@ -5,13 +5,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -50,39 +50,87 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ArabicEighthApp() {
-    var selectedLesson by remember { mutableStateOf<Int?>(null) }
 
-    BackHandler(enabled = selectedLesson != null) {
-        selectedLesson = null
+    var currentScreen by remember {
+        mutableStateOf("home")
+    }
+
+    var selectedLesson by remember {
+        mutableIntStateOf(1)
+    }
+
+    fun goBack() {
+        currentScreen = when (currentScreen) {
+            "lessons" -> "home"
+            "lessonMenu" -> "lessons"
+            "vocabulary" -> "lessonMenu"
+            "flashcards" -> "lessonMenu"
+            else -> "home"
+        }
+    }
+
+    BackHandler(enabled = currentScreen != "home") {
+        goBack()
     }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = Navy
     ) {
-        if (selectedLesson == null) {
-            HomeScreen(
+
+        when (currentScreen) {
+
+            "home" -> HomeScreen(
                 onVocabularyClick = {
-                    selectedLesson = -1
+                    currentScreen = "lessons"
                 }
             )
-        } else if (selectedLesson == -1) {
-            LessonListScreen(
-                onLessonSelected = { selectedLesson = it }
+
+            "lessons" -> LessonListScreen(
+                onLessonSelected = { lesson ->
+                    selectedLesson = lesson
+                    currentScreen = "lessonMenu"
+                },
+                onBack = { currentScreen = "home" }
             )
-        } else {
-            VocabularyScreen(
-                lessonNumber = selectedLesson!!,
-                onBack = { selectedLesson = -1 }
+
+            "lessonMenu" -> LessonMenuScreen(
+                lessonNumber = selectedLesson,
+                onVocabulary = {
+                    currentScreen = "vocabulary"
+                },
+                onFlashcards = {
+                    currentScreen = "flashcards"
+                },
+                onBack = {
+                    currentScreen = "lessons"
+                }
+            )
+
+            "vocabulary" -> VocabularyScreen(
+                lessonNumber = selectedLesson,
+                onBack = {
+                    currentScreen = "lessonMenu"
+                }
+            )
+
+            "flashcards" -> FlashcardScreen(
+                lessonNumber = selectedLesson,
+                onBack = {
+                    currentScreen = "lessonMenu"
+                }
             )
         }
     }
 }
 
 @Composable
-private fun HomeScreen(onVocabularyClick: () -> Unit) {
-    val items = listOf(
-        Triple("آموزش لغات", "واژه‌های ۱۰ درس کتاب", "📚"),
+private fun HomeScreen(
+    onVocabularyClick: () -> Unit
+) {
+
+    val menuItems = listOf(
+        Triple("آموزش لغات", "واژگان ۱۰ درس کتاب", "📚"),
         Triple("قواعد عربی", "یادگیری و تمرین قواعد", "🧩"),
         Triple("آزمون تصویری", "یادگیری با تصویر", "🖼️"),
         Triple("آزمون جامع", "سنجش آموخته‌ها", "🏆"),
@@ -96,6 +144,7 @@ private fun HomeScreen(onVocabularyClick: () -> Unit) {
             .padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
         Text(
             text = "عربی هشتم",
             fontSize = 30.sp,
@@ -119,7 +168,9 @@ private fun HomeScreen(onVocabularyClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(items) { item ->
+
+            items(menuItems) { item ->
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -134,6 +185,7 @@ private fun HomeScreen(onVocabularyClick: () -> Unit) {
                         containerColor = CardBlue
                     )
                 ) {
+
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -141,15 +193,20 @@ private fun HomeScreen(onVocabularyClick: () -> Unit) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
+
                         Text(item.third, fontSize = 30.sp)
+
                         Spacer(Modifier.height(8.dp))
+
                         Text(
                             item.first,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = Gold
                         )
+
                         Spacer(Modifier.height(4.dp))
+
                         Text(
                             item.second,
                             fontSize = 11.sp,
@@ -164,13 +221,20 @@ private fun HomeScreen(onVocabularyClick: () -> Unit) {
 
 @Composable
 private fun LessonListScreen(
-    onLessonSelected: (Int) -> Unit
+    onLessonSelected: (Int) -> Unit,
+    onBack: () -> Unit
 ) {
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(18.dp)
     ) {
+
+        TextButton(onClick = onBack) {
+            Text("← بازگشت", color = Gold)
+        }
+
         Text(
             text = "📚 واژگان کتاب عربی هشتم",
             fontSize = 23.sp,
@@ -183,7 +247,9 @@ private fun LessonListScreen(
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+
             items(VocabularyData.lessons) { lesson ->
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -195,6 +261,7 @@ private fun LessonListScreen(
                     ),
                     shape = RoundedCornerShape(16.dp)
                 ) {
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -202,6 +269,7 @@ private fun LessonListScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+
                         Text(
                             text = lesson.title,
                             color = Gold,
@@ -222,10 +290,123 @@ private fun LessonListScreen(
 }
 
 @Composable
+private fun LessonMenuScreen(
+    lessonNumber: Int,
+    onVocabulary: () -> Unit,
+    onFlashcards: () -> Unit,
+    onBack: () -> Unit
+) {
+
+    val lesson = VocabularyData.getLesson(lessonNumber)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Start
+        ) {
+            TextButton(onClick = onBack) {
+                Text("← بازگشت", color = Gold)
+            }
+        }
+
+        Spacer(Modifier.height(30.dp))
+
+        Text(
+            text = lesson?.title ?: "درس $lessonNumber",
+            fontSize = 27.sp,
+            fontWeight = FontWeight.Bold,
+            color = Gold
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        Text(
+            text = "${lesson?.words?.size ?: 0} واژه آموزشی",
+            color = Light,
+            fontSize = 16.sp
+        )
+
+        Spacer(Modifier.height(35.dp))
+
+        LessonOptionCard(
+            emoji = "📖",
+            title = "مشاهده واژگان",
+            description = "مشاهده کلمات و معنی فارسی همراه تلفظ",
+            onClick = onVocabulary
+        )
+
+        Spacer(Modifier.height(18.dp))
+
+        LessonOptionCard(
+            emoji = "🃏",
+            title = "تمرین فلش‌کارت",
+            description = "تمرین تصادفی و یادگیری معنی کلمات",
+            onClick = onFlashcards
+        )
+    }
+}
+
+@Composable
+private fun LessonOptionCard(
+    emoji: String,
+    title: String,
+    description: String,
+    onClick: () -> Unit
+) {
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = CardBlue
+        )
+    ) {
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            Text(emoji, fontSize = 34.sp)
+
+            Spacer(Modifier.width(16.dp))
+
+            Column {
+                Text(
+                    text = title,
+                    color = Gold,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(Modifier.height(5.dp))
+
+                Text(
+                    text = description,
+                    color = Light,
+                    fontSize = 13.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun VocabularyScreen(
     lessonNumber: Int,
     onBack: () -> Unit
 ) {
+
     val lesson = VocabularyData.getLesson(lessonNumber)
 
     Column(
@@ -233,36 +414,35 @@ private fun VocabularyScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "← بازگشت",
-                color = Gold,
-                modifier = Modifier.clickable { onBack() },
-                fontSize = 16.sp
-            )
 
-            Spacer(Modifier.width(18.dp))
-
-            Text(
-                text = lesson?.title ?: "واژگان درس",
-                color = Gold,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.Bold
-            )
+        TextButton(onClick = onBack) {
+            Text("← بازگشت", color = Gold)
         }
+
+        Text(
+            text = lesson?.title ?: "واژگان درس",
+            color = Gold,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.Bold
+        )
 
         Spacer(Modifier.height(16.dp))
 
         if (lesson == null) {
-            Text("درس مورد نظر پیدا نشد.", color = Light)
+
+            Text(
+                text = "درس مورد نظر پیدا نشد.",
+                color = Light
+            )
+
         } else {
+
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+
                 items(lesson.words) { word ->
+
                     VocabularyWordCard(word)
                 }
             }
@@ -271,7 +451,10 @@ private fun VocabularyScreen(
 }
 
 @Composable
-private fun VocabularyWordCard(word: ArabicWord) {
+private fun VocabularyWordCard(
+    word: ArabicWord
+) {
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -279,11 +462,13 @@ private fun VocabularyWordCard(word: ArabicWord) {
             containerColor = CardBlue
         )
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
+
             Text(
                 text = word.arabic,
                 fontSize = 26.sp,
@@ -293,7 +478,9 @@ private fun VocabularyWordCard(word: ArabicWord) {
 
             Spacer(Modifier.height(8.dp))
 
-            ArabicPronunciationButton(word = word.arabic)
+            ArabicPronunciationButton(
+                word = word.arabic
+            )
 
             Spacer(Modifier.height(10.dp))
 
@@ -304,7 +491,9 @@ private fun VocabularyWordCard(word: ArabicWord) {
             )
 
             if (word.note.isNotBlank()) {
+
                 Spacer(Modifier.height(6.dp))
+
                 Text(
                     text = word.note,
                     fontSize = 13.sp,
