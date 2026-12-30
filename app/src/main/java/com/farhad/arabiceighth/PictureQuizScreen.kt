@@ -1,3 +1,4 @@
+
 package com.farhad.arabiceighth
 
 import androidx.compose.foundation.background
@@ -12,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 
 private val PictureNavy = Color(0xFF102747)
 private val PictureGold = Color(0xFFFFC857)
@@ -104,6 +106,8 @@ private val pictureQuestions = listOf(
 fun PictureQuizScreen(
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+
     var questionIndex by remember {
         mutableIntStateOf(0)
     }
@@ -118,6 +122,18 @@ fun PictureQuizScreen(
 
     var finished by remember {
         mutableStateOf(false)
+    }
+
+    // ثبت خودکار نتیجه در کارنامه، فقط یک بار در پایان هر آزمون
+    LaunchedEffect(finished) {
+        if (finished) {
+            ArabicProgressManager.recordResult(
+                context = context,
+                category = "آزمون تصویری",
+                correctAnswers = score,
+                totalQuestions = pictureQuestions.size
+            )
+        }
     }
 
     val question = pictureQuestions[questionIndex]
@@ -320,6 +336,15 @@ fun PictureQuizScreen(
                 "پاسخ صحیح: $score از ${pictureQuestions.size}",
                 color = PictureCream,
                 fontSize = 18.sp
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                "نتیجه در کارنامه ذخیره شد.",
+                color = PictureGreen,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
             )
 
             Spacer(Modifier.height(25.dp))
