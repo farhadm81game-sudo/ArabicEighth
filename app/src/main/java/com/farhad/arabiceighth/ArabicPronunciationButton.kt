@@ -1,6 +1,4 @@
-
 package com.farhad.arabiceighth
-
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -21,9 +19,14 @@ fun ArabicPronunciationButton(word: String) {
 
     DisposableEffect(context) {
         val tts = TextToSpeech(context) { status ->
+
             if (status == TextToSpeech.SUCCESS) {
-                val result = ttsLanguageSetupPlaceholder()
-                ready = result
+
+                val result = tts.setLanguage(Locale("ar"))
+
+                ready =
+                    result != TextToSpeech.LANG_MISSING_DATA &&
+                    result != TextToSpeech.LANG_NOT_SUPPORTED
             }
         }
 
@@ -42,6 +45,7 @@ fun ArabicPronunciationButton(word: String) {
         color = Color(0xFFFFC857),
         fontSize = 14.sp,
         modifier = Modifier.clickable {
+
             if (ready) {
                 speech?.speak(
                     word,
@@ -58,8 +62,4 @@ fun ArabicPronunciationButton(word: String) {
             }
         }
     )
-}
-
-private fun ttsLanguageSetupPlaceholder(): Boolean {
-    return true
 }
