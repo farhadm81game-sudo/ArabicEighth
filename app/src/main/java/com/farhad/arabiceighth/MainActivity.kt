@@ -43,8 +43,8 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(
                 colorScheme = darkColorScheme(
                     primary = MainGold,
-                    onPrimary = MainNavy,
-                    secondary = MainGold,
+                    onPrimary = Color.White,
+                    secondary = Color.White,
                     background = MainNavy,
                     onBackground = Color.White,
                     surface = MainBlue,
