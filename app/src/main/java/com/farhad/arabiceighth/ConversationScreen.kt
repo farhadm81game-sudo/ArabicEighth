@@ -1,3 +1,4 @@
+
 package com.farhad.arabiceighth
 
 import androidx.compose.foundation.background
@@ -14,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 
 private val ConversationNavy = Color(0xFF102747)
 private val ConversationGold = Color(0xFFFFC857)
@@ -201,6 +203,8 @@ private fun normalizeConversation(value: String): String {
 fun ConversationScreen(
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+
     var questionIndex by remember {
         mutableIntStateOf(0)
     }
@@ -431,6 +435,15 @@ fun ConversationScreen(
                                     answer = ""
                                     checked = false
                                 } else {
+
+                                    // ثبت نتیجه مکالمه در کارنامه
+                                    ArabicProgressManager.recordResult(
+                                        context = context,
+                                        category = "مکالمه",
+                                        correctAnswers = score,
+                                        totalQuestions = conversationQuestions.size
+                                    )
+
                                     finished = true
                                 }
                             },
